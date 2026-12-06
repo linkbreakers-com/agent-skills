@@ -4,12 +4,12 @@ description: Push Linkbreakers scans and captured leads to another system in rea
 license: MIT
 metadata:
   author: linkbreakers
-  version: "1.3"
+  version: "1.4"
 ---
 
 # Send leads to webhooks
 
-Linkbreakers POSTs one signed JSON delivery to your endpoint per step completion: each time a visitor completes a workflow step, so a form submitted twice in one visit sends two deliveries. Webhooks are managed over REST (`/v1/webhooks`), with the MCP tools `webhooks_create`, `webhooks_list`, `webhooks_get`, `webhooks_update` and `webhooks_delete`, with an SDK (`WebhooksApi`) or `linkbreakers raw`, or in the dashboard under Developers, Webhooks.
+Linkbreakers POSTs one signed JSON delivery to your endpoint per step completion: each time a visitor completes a workflow step, so a form submitted twice in one visit sends two deliveries. Webhooks are managed over REST (`/v1/webhooks`), with the MCP tools `webhooks_create`, `webhooks_list`, `webhooks_get`, `webhooks_update` and `webhooks_delete`, with an SDK (`WebhooksApi`), with the CLI (`linkbreakers webhooks create|list|get|update|delete`), or in the dashboard under Developers, Webhooks.
 
 All REST calls: `https://api.linkbreakers.com`, header `Authorization: Bearer <workspace token>`.
 

@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires a shell on macOS, Linux or Windows, Node.js 18+ for npx (or another install method), and network access to api.linkbreakers.com and mcp.linkbreakers.com.
 metadata:
   author: linkbreakers
-  version: "2.1"
+  version: "2.2"
 ---
 
 # Use the Linkbreakers CLI
@@ -32,15 +32,15 @@ If the user already has an account, do not sign up: ask them for a token from ht
 npx -y linkbreakers-cli links create --destination https://example.com --name "Spring menu" --tags spring --wait-for-qrcode
 npx -y linkbreakers-cli links get --id <link id> --include qrcodeSignedUrl
 npx -y linkbreakers-cli links list --page-size 20
-npx -y linkbreakers-cli analytics-data get-top-links
-npx -y linkbreakers-cli metrics get-workspace-metric
+npx -y linkbreakers-cli analytics get-top-links
+npx -y linkbreakers-cli analytics get-workspace-metric
 ```
 
 Install it to drop the `npx -y linkbreakers-cli` prefix: `npm install -g linkbreakers-cli`, `brew install linkbreakers-com/tap/linkbreakers`, or `curl -fsSL https://cli.linkbreakers.com/install.sh | bash`. The npm package `linkbreakers` is the TypeScript SDK, not the CLI.
 
 ## How commands are shaped
 
-`linkbreakers <service> <operation>`: `links create`, `workflow-steps update`, `visitors search`, `analytics-data get-breakdown`. Run `linkbreakers --help` for the services and `linkbreakers <service> <operation> --help` for the flags, which come from the request's fields.
+`linkbreakers <service> <operation>`: `links create`, `workflow-steps update`, `visitors search`, `analytics get-breakdown`. Run `linkbreakers --help` for the services and `linkbreakers <service> <operation> --help` for the flags, which come from the request's fields.
 
 - Scalars are flags: `--destination https://example.com`, `--qrcode-enabled=false`, `--page-size 20`.
 - Lists repeat the flag: `--tags spring --tags print`.

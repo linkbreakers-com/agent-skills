@@ -21,6 +21,21 @@ jobs:
       - name: Skills have valid frontmatter and discovery.json skills[] is up to date
         run: node scripts/build-discovery.mjs --check
 
+      - name: Skill frontmatter parses as YAML (the skills CLI and skills.sh skip a skill that does not)
+        run: |
+          npm install --no-save --silent yaml@2
+          node -e '
+            const fs = require("fs"); const { parse } = require("yaml");
+            let bad = 0;
+            for (const d of fs.readdirSync("skills")) {
+              const f = `skills/${d}/SKILL.md`;
+              if (!fs.existsSync(f)) continue;
+              const m = fs.readFileSync(f, "utf8").match(/^---\r?\n([\s\S]*?)\r?\n---/);
+              try { parse(m[1]); } catch (e) { console.error(`${f}: ${e.message.split("\n")[0]}`); bad = 1; }
+            }
+            process.exit(bad);
+          '
+
       - name: discovery.json matches its schema
         run: npx -y -p ajv-cli@5 -p ajv-formats@3 ajv validate --spec=draft2020 -c ajv-formats -s schema/discovery.schema.json -d discovery.json
 

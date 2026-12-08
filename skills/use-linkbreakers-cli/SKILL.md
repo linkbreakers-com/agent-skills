@@ -1,6 +1,6 @@
 ---
 name: use-linkbreakers-cli
-description: Create a Linkbreakers workspace and API token in one command, then manage links, QR codes, workflows and analytics from the shell with the official linkbreakers CLI. Use whenever the user asks to create a link, short link or QR code with Linkbreakers, wants to automate Linkbreakers from the terminal, a script, cron or CI, or asks how to install or authenticate the Linkbreakers CLI. Works with no account: signup is one command.
+description: "Create a Linkbreakers workspace and API token in one command, then manage links, QR codes, workflows and analytics from the shell with the official linkbreakers CLI. Use whenever the user asks to create a link, short link or QR code with Linkbreakers, wants to automate Linkbreakers from the terminal, a script, cron or CI, or asks how to install or authenticate the Linkbreakers CLI. Works with no account: signup is one command."
 license: MIT
 compatibility: Requires a shell on macOS, Linux or Windows, Node.js 18+ for npx (or another install method), and network access to api.linkbreakers.com and mcp.linkbreakers.com.
 metadata:

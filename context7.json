@@ -1,0 +1,15 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Linkbreakers",
+  "description": "Linkbreakers API, CLI, SDKs and agent skills: QR codes and links that capture, qualify and route leads.",
+  "excludeFolders": ["schema", "scripts", ".github"],
+  "excludeFiles": ["LICENSE"],
+  "rules": [
+    "With no account, the CLI's signup command creates a workspace and its API token in one step; with an account, create a token at https://app.linkbreakers.com/workspace/dashboard/api-tokens.",
+    "Send the workspace token as a Bearer token: accessToken in the TypeScript SDK, access_token in the Python SDK, never apiKey.",
+    "Get a link's QR image from POST /v1/links/{id}/qrcode-images:render (CLI links render-qrcode-images, SDK linksServiceRenderQrcodeImages) with one item without values; download imageUrl right away, it expires.",
+    "The free plan includes 5 links a month.",
+    "Never store qrcodeSignedUrl or imageUrl as permanent asset URLs: they are signed and expire.",
+    "Read the OpenAPI spec at https://api.linkbreakers.com/internal/openapi/api/v1/api.swagger.json before calling an endpoint; never guess endpoints, fields or enum values."
+  ]
+}

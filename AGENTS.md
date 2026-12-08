@@ -59,7 +59,11 @@ const links = new LinksApi(new Configuration({
   basePath: 'https://api.linkbreakers.com',
 }));
 const { link, workflowSteps } = await links.linksServiceCreate({
-  createLinkRequest: { destination: 'https://example.com', waitForQrcode: true },
+  createLinkRequest: { destination: 'https://example.com' },
+});
+const { items } = await links.linksServiceRenderQrcodeImages({
+  id: link!.id!,
+  linksServiceRenderQrcodeImagesBody: { items: [{}] }, // items[0].imageUrl: the QR image, signed, expires
 });
 ```
 
@@ -67,12 +71,13 @@ const { link, workflowSteps } = await links.linksServiceCreate({
 
 ```bash
 npx -y linkbreakers-cli signup --email you@example.com   # no account: a workspace and its token, saved
-npx -y linkbreakers-cli links create --destination https://example.com --wait-for-qrcode
+npx -y linkbreakers-cli links create --destination https://example.com --name "My first link"
+npx -y linkbreakers-cli links render-qrcode-images --id <link id> --items '[{}]' --format QRCODE_RENDER_FORMAT_PNG   # the QR image
 npx -y linkbreakers-cli visitors list --page-size 50
 npx -y linkbreakers-cli analytics get-top-links
 ```
 
-Every API operation is a command, `linkbreakers <service> <operation>`, generated from the OpenAPI spec; `--help` lists its flags and `--data` takes a JSON body. `signup` emails the person a link and a code to claim the workspace; the link and code go only to that inbox, never to you, so ask for the person's real address and tell them to open the email; unclaimed, the workspace is deleted after 24 hours. With an existing account, use `linkbreakers auth set-token --token <token>` or `LINKBREAKERS_TOKEN` instead. Docs: https://linkbreakers.com/cli and https://github.com/linkbreakers-com/linkbreakers-cli
+Every API operation is a command, `linkbreakers <service> <operation>`, generated from the OpenAPI spec; `--help` lists its flags and `--data` takes a JSON body. `signup` emails the person a link and a code to claim the workspace; the link and code go only to that inbox, never to you, so ask for the person's real address and tell them to open the email; unclaimed, the workspace is deleted after 24 hours. The free plan includes 5 links a month. A QR scan adds `lbsrc=qrcode` to the destination and a direct click does not, so the destination's own analytics can tell scans from clicks. With an existing account, use `linkbreakers auth set-token --token <token>` or `LINKBREAKERS_TOKEN` instead. Docs: https://linkbreakers.com/cli and https://github.com/linkbreakers-com/linkbreakers-cli
 
 ## MCP
 

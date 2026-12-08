@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires a shell on macOS, Linux or Windows, Node.js 18+ for npx (or another install method), and network access to api.linkbreakers.com and mcp.linkbreakers.com.
 metadata:
   author: linkbreakers
-  version: "2.2"
+  version: "2.3"
 ---
 
 # Use the Linkbreakers CLI
@@ -29,12 +29,14 @@ If the user already has an account, do not sign up: ask them for a token from ht
 ## Create links and read analytics
 
 ```bash
-npx -y linkbreakers-cli links create --destination https://example.com --name "Spring menu" --tags spring --wait-for-qrcode
-npx -y linkbreakers-cli links get --id <link id> --include qrcodeSignedUrl
+npx -y linkbreakers-cli links create --destination https://example.com --name "Spring menu" --tags spring
+npx -y linkbreakers-cli links render-qrcode-images --id <link id> --items '[{}]' --format QRCODE_RENDER_FORMAT_PNG
 npx -y linkbreakers-cli links list --page-size 20
 npx -y linkbreakers-cli analytics get-top-links
 npx -y linkbreakers-cli analytics get-workspace-metric
 ```
+
+The create prints the link's `id` and `entrypoint` (the short URL). `render-qrcode-images` returns `items[0].imageUrl`, the QR image in the link's design: a signed URL that expires, so download it right away. The free plan includes 5 links a month. A QR scan adds `lbsrc=qrcode` to the destination and a direct click does not, so the destination's own analytics can tell scans from clicks. A new scan takes about a minute to show in `links get` (`eventCount`) and `analytics get-events-metric --link-id <link id>`.
 
 Install it to drop the `npx -y linkbreakers-cli` prefix: `npm install -g linkbreakers-cli`, `brew install linkbreakers-com/tap/linkbreakers`, or `curl -fsSL https://cli.linkbreakers.com/install.sh | bash`. The npm package `linkbreakers` is the TypeScript SDK, not the CLI.
 
@@ -55,8 +57,10 @@ A failed call prints the API's code and message, for example `403 WORKSPACE_UNVE
 ## Scripting patterns
 
 ```bash
-# QR image URL of a new link
-linkbreakers links create --destination https://example.com --wait-for-qrcode | jq -r '.link.qrcodeSignedUrl'
+# A new link's QR code, saved as qr.png
+id=$(linkbreakers links create --destination https://example.com | jq -r '.link.id')
+url=$(linkbreakers links render-qrcode-images --id "$id" --items '[{}]' --format QRCODE_RENDER_FORMAT_PNG | jq -r '.items[0].imageUrl')
+curl -fsSL "$url" -o qr.png
 
 # One link per row of a CSV (name,destination)
 while IFS=, read -r name dest; do

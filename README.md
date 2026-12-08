@@ -7,6 +7,16 @@ The single source of truth for everything [Linkbreakers](https://linkbreakers.co
 
 Linkbreakers is lead capture infrastructure for the physical world. Every QR code or link runs a workflow (forms, conditions, password gates, multi-link pages, contact cards) that turns an anonymous scan into an identified visitor.
 
+## Start without an account
+
+```bash
+npx -y linkbreakers-cli signup --email you@example.com   # a workspace and its API token, saved
+npx -y linkbreakers-cli links create --destination https://example.com --name "My first link"
+npx -y linkbreakers-cli links render-qrcode-images --id <link id> --items '[{}]' --format QRCODE_RENDER_FORMAT_PNG
+```
+
+The email receives a link and a 6-digit code to claim the workspace (unclaimed, it is deleted after 24 hours). Have an account? Create a token at https://app.linkbreakers.com/workspace/dashboard/api-tokens. The free plan includes 5 links a month.
+
 ## Install the skills
 
 Any agent supported by the [skills CLI](https://skills.sh) (Claude Code, Cursor, Codex, GitHub Copilot, Windsurf, Gemini, Cline and more):

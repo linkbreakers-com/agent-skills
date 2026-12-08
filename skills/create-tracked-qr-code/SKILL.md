@@ -4,7 +4,7 @@ description: Create a Linkbreakers link with a dynamic, tracked QR code and get 
 license: MIT
 metadata:
   author: linkbreakers
-  version: "1.5"
+  version: "1.6"
 ---
 
 # Create a tracked QR code
@@ -13,7 +13,9 @@ Every QR code in Linkbreakers belongs to a **link**. The link owns the destinati
 
 ## Before you start
 
-- Auth: a workspace API token (secret key) sent as `Authorization: Bearer <token>`. Users with an account create one at https://app.linkbreakers.com/workspace/dashboard/api-tokens. With no account, `npx -y linkbreakers-cli signup --email <their email>` creates a workspace and saves its token in one step (see the use-linkbreakers-cli skill).
+- No account yet: `npx -y linkbreakers-cli signup --email <their email>` creates a workspace and saves its API token in one step. The person receives a link and a 6-digit code to claim it; an unclaimed workspace is deleted with everything in it 24 hours after signup (see the use-linkbreakers-cli skill). The CLI keeps the token in its config file: `npx -y linkbreakers-cli auth status` prints the path (`config_path`), and its `token` field is what the REST API and the SDKs take.
+- Have an account: create a token at https://app.linkbreakers.com/workspace/dashboard/api-tokens. Either way it is a workspace API token (secret key) sent as `Authorization: Bearer <token>`.
+- The free plan includes 5 links a month. A sixth fails with `INSUFFICIENT_PLATFORM_CREDITS`; upgrading is possible once the workspace is claimed.
 - Base URL: `https://api.linkbreakers.com`
 - Pick one surface: MCP tool `links_create` (if the Linkbreakers MCP server is connected), the CLI (`linkbreakers links create`), an SDK (`LinksApi.linksServiceCreate`), or raw REST. They all call the same endpoint.
 
@@ -29,8 +31,7 @@ Every QR code in Linkbreakers belongs to a **link**. The link owns the destinati
        "destination": "https://example.com/spring-menu",
        "name": "Spring menu table tent",
        "tags": ["spring-2026", "table-tent"],
-       "metadata": {"location": "paris-11"},
-       "waitForQrcode": true
+       "metadata": {"location": "paris-11"}
      }'
    ```
 
@@ -40,15 +41,23 @@ Every QR code in Linkbreakers belongs to a **link**. The link owns the destinati
    - `qrcodeTemplateId` or `qrcodeDesignId`: style the QR code.
    - `fallbackDestination`, `expiresAt`, `expiredDestination`, `directoryId`.
    - `metadata`: string key/value pairs only, max 50 keys.
-   - `waitForQrcode: true`: block until the QR image is generated so the response already carries `qrcodeSignedUrl`.
 
 2. **Read the response** (`CreateLinkResponse`):
    - `link.id`: keep it, every follow-up call needs it.
    - `link.entrypoint`: the short URL the QR code encodes.
-   - `link.qrcodeSignedUrl`: the QR image. It is a **signed URL that expires**; never store it as a permanent asset URL.
+   - `link.qrcodeSignedUrl`: the link's QR image once it is generated. It can still be empty right after the create, so get the image with step 3. It is a **signed URL that expires**; never store it as a permanent asset URL.
    - `workflowSteps`: the entry step (`EVENT_ACTION_LINK_VISIT`) and the default exit step created with every link. Use these to add a lead capture form (see `build-lead-capture-workflow`).
 
-3. **Get a fresh QR image later** with `GET /v1/links/{id}?include=qrcodeSignedUrl` or, for many links at once, `POST /v1/links/qrcode-images:resolve`.
+3. **Get the QR image** with `POST /v1/links/{id}/qrcode-images:render` and one item without values. It draws the code in the link's design and returns `items[0].imageUrl`, a signed URL that expires: download it right away.
+
+   ```bash
+   curl -sS -X POST "https://api.linkbreakers.com/v1/links/$LINK_ID/qrcode-images:render" \
+     -H "Authorization: Bearer $LINKBREAKERS_TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{"items": [{}], "format": "QRCODE_RENDER_FORMAT_PNG"}'
+   ```
+
+   CLI: `linkbreakers links render-qrcode-images --id <link id> --items '[{}]' --format QRCODE_RENDER_FORMAT_PNG`. MCP: `links_render_qrcode`. SDKs: `LinksApi.linksServiceRenderQrcodeImages`. Formats and sizes: see "Render the QR codes to print" below. For a fresh image of many links at once, `POST /v1/links/qrcode-images:resolve`.
 
 4. **Change where it points** without reprinting. The destination lives on the link's `EVENT_ACTION_CLIENT_REDIRECT` exit step, not on the link itself (`PATCH /v1/links/{id}` has no `destination` field). Find the step with `GET /v1/links/{linkId}/workflow-steps` (MCP `workflow_steps_list`), then:
 
@@ -61,12 +70,12 @@ Every QR code in Linkbreakers belongs to a **link**. The link owns the destinati
 
    MCP: `workflow_steps_update`. Name, tags, expiry and fallback live on the link: `PATCH /v1/links/{id}` (MCP `links_update`).
 
-5. **Check scans**: `link.eventCount` on `GET /v1/links/{id}` (refreshes within seconds), or `GET /v1/events?linkId=<id>` for the scan timeline (MCP `events_list`).
+5. **Check scans**: `link.eventCount` on `GET /v1/links/{id}` (a new scan takes about a minute to be counted), `GET /v1/metrics/events?linkId=<id>` for totals (CLI `linkbreakers analytics get-events-metric --link-id <id>`), or `GET /v1/events?linkId=<id>` for the scan timeline (CLI `linkbreakers events list --link-id <id>`, MCP `events_list`). A QR scan adds `lbsrc=qrcode` to the destination and a direct click does not, so the destination's own analytics can tell scans from clicks.
 
 ## Equivalent calls
 
-- MCP: `links_create` with `{"destination": "...", "name": "...", "waitForQrcode": true}`
-- CLI: `linkbreakers links create --destination https://example.com/spring-menu --name "Spring menu" --tags spring-2026 --wait-for-qrcode`
+- MCP: `links_create` with `{"destination": "...", "name": "..."}`, then `links_render_qrcode` with `{"id": "<link id>", "items": [{}]}`
+- CLI: `linkbreakers links create --destination https://example.com/spring-menu --name "Spring menu" --tags spring-2026`, then `linkbreakers links render-qrcode-images --id <link id> --items '[{}]' --format QRCODE_RENDER_FORMAT_PNG`
 - TypeScript SDK (`npm install linkbreakers`):
 
   ```ts
@@ -77,8 +86,13 @@ Every QR code in Linkbreakers belongs to a **link**. The link owns the destinati
     basePath: 'https://api.linkbreakers.com',
   }));
   const { link } = await links.linksServiceCreate({
-    createLinkRequest: { destination: 'https://example.com/spring-menu', waitForQrcode: true },
+    createLinkRequest: { destination: 'https://example.com/spring-menu' },
   });
+  const { items } = await links.linksServiceRenderQrcodeImages({
+    id: link!.id!,
+    linksServiceRenderQrcodeImagesBody: { items: [{}] },
+  });
+  console.log(link!.entrypoint, items?.[0]?.imageUrl);
   ```
 
 ## Variants
@@ -151,7 +165,7 @@ The file lives in the workspace's media library, and the link's exit step opens 
 
    Limits: images (PNG, JPEG, WebP, SVG) up to 10 MB, PDFs up to 25 MB, MP4 videos up to 50 MB. Every upload also counts toward the workspace's storage allowance: Free 25 MB, Light 500 MB, Pro 10 GB, custom on Enterprise.
 
-2. Create the link: `POST /v1/links/open-media` with `{"mediaId": "<id>", "name": "Spring menu", "waitForQrcode": true}` (MCP `links_create_open_media`). It takes the same optional fields as `CreateLinkRequest`. Its exit step is an `EVENT_ACTION_OPEN_MEDIA` step, and the file URL is signed at scan time, so the QR code never goes stale.
+2. Create the link: `POST /v1/links/open-media` with `{"mediaId": "<id>", "name": "Spring menu"}` (MCP `links_create_open_media`). It takes the same optional fields as `CreateLinkRequest`. Its exit step is an `EVENT_ACTION_OPEN_MEDIA` step, and the file URL is signed at scan time, so the QR code never goes stale.
 
 3. To swap the file later without reprinting, either point the step at other media with `PATCH /v1/links/{linkId}/workflow-steps/{stepId}` and `{"payload": {"openMedia": {"mediaId": "<new id>"}}}` (MCP `workflow_steps_update`), or replace the media's own file so every link opening it follows: `POST /v1/media/{id}/replace:import` with `{"url": "https://..."}` (MCP `media_replace_import`), or for a local file `POST /v1/media/{id}/replace-uploads` with `fileName`, `mimeType`, `size` and `sha256`, a PUT of the bytes to `uploadUrl` with every `uploadHeaders` entry, then `POST /v1/media/{id}/replace-uploads/{replacementId}:complete` (MCP `media_replace_upload_create`, `media_replace_upload_complete`). A media item only Open media steps open may change kind, a PDF for an MP4 video.
 

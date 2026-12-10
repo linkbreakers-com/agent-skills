@@ -48,6 +48,7 @@ This repository is an [Agent Plugin](https://agent-plugins.org/specification): `
 | [send-leads-to-webhooks](skills/send-leads-to-webhooks/SKILL.md) | Push scans and leads to a CRM or backend in real time |
 | [sync-leads-to-crm](skills/sync-leads-to-crm/SKILL.md) | Sync identified visitors natively into HubSpot, Salesforce, Mailchimp, Klaviyo and nine more CRM and email tools |
 | [identify-visitors-on-your-site](skills/identify-visitors-on-your-site/SKILL.md) | Tie a QR scan to a later signup or purchase with the lbid and identify API |
+| [shorten-links-in-messages](skills/shorten-links-in-messages/SKILL.md) | Replace every link in an SMS, email or chat message with a tracked short link in one call, one set per recipient |
 | [manage-custom-domains](skills/manage-custom-domains/SKILL.md) | Serve links from a branded domain and debug its DNS and certificate |
 | [use-linkbreakers-cli](skills/use-linkbreakers-cli/SKILL.md) | Install and script the `linkbreakers` CLI |
 | [connect-linkbreakers-mcp](skills/connect-linkbreakers-mcp/SKILL.md) | Connect an assistant to the Linkbreakers MCP server with OAuth |

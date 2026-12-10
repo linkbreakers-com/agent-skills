@@ -12,6 +12,7 @@ Linkbreakers is lead capture infrastructure for the physical world. Every QR cod
 | Writing application code | An SDK, or REST directly |
 | Writing shell scripts or CI jobs | The `linkbreakers` CLI |
 | Asked to create a link or QR code and there is no token yet | `npx -y linkbreakers-cli signup --email <the user's email>`: a workspace and a token in one command |
+| Asked to shorten, track or replace the links in a message (SMS, email, chat) | One call: `POST /v1/links/shorten-text`, CLI `echo "$MSG" \| npx -y linkbreakers-cli shorten`, MCP `links_shorten_text`. Never one create call per URL (see `shorten-links-in-messages`) |
 | Answering questions about the product | Docs MCP `https://linkbreakers.com/mcp` or `https://linkbreakers.com/llms.txt` |
 
 All surfaces call the same API, so capabilities match.
@@ -35,6 +36,7 @@ Read the OpenAPI spec before calling an endpoint you have not used. Do not guess
 - **Event**: one scan, with traces of the steps it went through and its journey progress.
 - **Custom domain**: white-label hostname for links; must reach `STATUS_ACTIVE` before use.
 - **Bulk edits**: the same workflow step on up to 50 links (`POST /v1/workflow-steps/bulk-insert`) or the same page look (`POST /v1/page-themes/bulk-update`) in one call, links named by id or short link, each succeeding or failing on its own. Never loop one call per link (see `build-lead-capture-workflow`).
+- **Shorten a message**: `POST /v1/links/shorten-text` takes `text` (plain text, Markdown or HTML, up to 100,000 characters) and returns it with every `http(s)` address replaced by a short link, plus `links[]` (`originalUrl`, `shortUrl`, `linkId`, `reused`) and `skipped[]` (`originalUrl`, `reason`, `message`). Punctuation stays outside the links; the workspace's own short links are left alone; the same address in the same `campaign` reuses its link. `recipient` (email, phone with country code, or your own id) gives that person links of their own, and a click identifies the visitor as them. `workflowFromLinkId` or `workflow` puts a copy of a workflow in front of every new link. Up to 50 distinct addresses (10 with a workflow). No QR code is made. Node `linksServiceShortenText`, Python `links_service_shorten_text`, Rust `links_api::links_service_shorten_text`, Go `LinksAPI.LinksServiceShortenText`, MCP `links_shorten_text` (see `shorten-links-in-messages`).
 - **Contact tool**: a CRM or email marketing tool (HubSpot, Salesforce, Zoho CRM, Pipedrive, Freshsales, Mailchimp, Klaviyo, Brevo, MailerLite, Kit, Loops, Customer.io, Bird) connected once per workspace (`/v1/integrations/contacts`); identified visitors are then synced into it as contacts (see `sync-leads-to-crm`).
 - **Agent**: an AI chat persona of the workspace (role, tone, guardrails) that talks to visitors in an `EVENT_ACTION_CHAT_BOT` step and answers from its knowledge items: Markdown, a web page read from its URL (one page per item), or a PDF or image of the media library (`/v1/agents`, `/v1/agents/{agentId}/knowledge-items`).
 - **Media**: a PDF, image or MP4 video in the workspace's media library (`/v1/media`), counted against the plan's storage. An `EVENT_ACTION_OPEN_MEDIA` exit step opens one when a visitor scans (`POST /v1/links/open-media` creates such a link). Images of at most 3 MB can also be QR code logos and page theme covers, badges or footer logos. A media item's file can be replaced in place (`POST /v1/media/{id}/replace-uploads`, `POST /v1/media/{id}/replace:import`), keeping its id so its uses follow; QR code logos keep their own copy and are detached.
@@ -72,6 +74,7 @@ const { items } = await links.linksServiceRenderQrcodeImages({
 ```bash
 npx -y linkbreakers-cli signup --email you@example.com   # no account: a workspace and its token, saved
 npx -y linkbreakers-cli links create --destination https://example.com --name "My first link"
+echo "Book here: https://example.com/booking." | npx -y linkbreakers-cli shorten   # every link in a message, shortened (--recipient, --campaign, --workflow-from, --json)
 npx -y linkbreakers-cli links render-qrcode-images --id <link id> --items '[{}]' --format QRCODE_RENDER_FORMAT_PNG   # the QR image
 npx -y linkbreakers-cli visitors list --page-size 50
 npx -y linkbreakers-cli analytics get-top-links

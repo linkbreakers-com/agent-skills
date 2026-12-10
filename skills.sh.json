@@ -5,7 +5,7 @@
     {
       "title": "Capture leads",
       "description": "Create tracked QR codes and the workflows that turn scans into identified visitors.",
-      "skills": ["create-tracked-qr-code", "build-lead-capture-workflow", "manage-custom-domains"]
+      "skills": ["create-tracked-qr-code", "build-lead-capture-workflow", "shorten-links-in-messages", "manage-custom-domains"]
     },
     {
       "title": "Use the leads",

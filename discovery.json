@@ -216,6 +216,11 @@
       "path": "skills/send-leads-to-webhooks/SKILL.md"
     },
     {
+      "name": "shorten-links-in-messages",
+      "description": "Replace every link in an SMS, email or chat message (plain text, Markdown or HTML) with a tracked Linkbreakers short link in one call, optionally one set of links per recipient so a click tells who opened it, and optionally with a form or page in front of every link. Use when the user asks to shorten, track or replace the URLs or links of a message, a template, a newsletter or a notification, in a script or by hand, in Node, Python, Rust, Go or the shell. Works with no account: signup is one command.",
+      "path": "skills/shorten-links-in-messages/SKILL.md"
+    },
+    {
       "name": "sync-leads-to-crm",
       "description": "Sync the visitors a Linkbreakers QR code or link identifies into a CRM or email marketing tool as contacts, natively, without webhooks or Zapier. Covers HubSpot, Salesforce, Zoho CRM, Pipedrive, Freshsales, Mailchimp, Klaviyo, Brevo, MailerLite, Kit, Loops, Customer.io and Bird. Use when the user wants QR code leads added to a list or audience, created as a CRM contact, lead or deal, mapped to custom fields, or subscribed to marketing only with consent.",
       "path": "skills/sync-leads-to-crm/SKILL.md"

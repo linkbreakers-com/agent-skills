@@ -4,7 +4,7 @@ description: Turn a Linkbreakers link or QR code into a lead capture flow by add
 license: MIT
 metadata:
   author: linkbreakers
-  version: "1.6"
+  version: "1.7"
 ---
 
 # Build a lead capture workflow
@@ -69,9 +69,9 @@ The payload key matches the step type: a form step sends `{"payload": {"form": {
            "submitButtonText": "Send it",
            "autoSkipIfKnown": true,
            "formFields": [
-             {"key": "$email", "label": "Email", "type": "FORM_FIELD_TYPE_EMAIL", "required": true, "order": 0},
-             {"key": "$firstName", "label": "First name", "type": "FORM_FIELD_TYPE_TEXT", "order": 1},
-             {"key": "visit_reason", "label": "What brings you in?", "type": "FORM_FIELD_TYPE_RADIO", "order": 2,
+             {"id": "email", "key": "$email", "label": "Email", "type": "FORM_FIELD_TYPE_EMAIL", "required": true, "order": 0},
+             {"id": "first-name", "key": "$firstName", "label": "First name", "type": "FORM_FIELD_TYPE_TEXT", "order": 1},
+             {"id": "visit-reason", "key": "visit_reason", "label": "What brings you in?", "type": "FORM_FIELD_TYPE_RADIO", "order": 2,
               "options": [{"value": "lunch", "label": "Lunch"}, {"value": "event", "label": "Private event"}]}
            ]
          }
@@ -79,7 +79,7 @@ The payload key matches the step type: a form step sends `{"payload": {"form": {
      }'
    ```
 
-   Field `key` decides where the answer is stored: `$email`, `$phone`, `$firstName`, `$lastName` are the reserved identity fields; any other key (letters, digits, `_`, `-`, `.`) becomes a custom visitor attribute. Field types: `FORM_FIELD_TYPE_TEXT`, `_EMAIL`, `_PHONE`, `_TEXTAREA`, `_RADIO`, `_CHECKBOX`, `_DROPDOWN`, `_NUMBER`, `_DATE`, `_RATING`.
+   Each field needs an `id`, any text unique within the form; send the same one on later updates. Field `key` decides where the answer is stored: `$email`, `$phone`, `$firstName`, `$lastName` are the reserved identity fields; any other key (letters, digits, `_`, `-`, `.`) becomes a custom visitor attribute. Field types: `FORM_FIELD_TYPE_TEXT`, `_EMAIL`, `_PHONE`, `_TEXTAREA`, `_RADIO`, `_CHECKBOX`, `_DROPDOWN`, `_NUMBER`, `_DATE`, `_RATING`.
 
 3. Optionally swap the redirect exit for a thank you page: create an `EVENT_ACTION_THANK_YOU_PAGE` step, connect the form's `next` branch to it, then delete the old redirect step.
 
